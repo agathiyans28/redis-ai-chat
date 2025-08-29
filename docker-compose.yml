@@ -1,0 +1,32 @@
+services:
+  # redis:
+  #   image: redis/redis-stack:latest
+  #   container_name: redis_service
+  #   ports:
+  #     - "6379:6379"
+
+  ai_service:
+    build: ./backend/ai
+    container_name: ai_service
+    ports:
+      - "8000:8000"
+
+  backend_node:
+    build: ./backend
+    container_name: backend_node_service
+    ports:
+      - "5000:5000"
+    depends_on:
+      - ai_service
+    environment:
+      - AI_SERVICE_URL=http://localhost:8000
+
+  frontend:
+    build: ./frontend
+    container_name: frontend_service
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_BACKEND_URL=http://localhost:5000
+    depends_on:
+      - backend_node
